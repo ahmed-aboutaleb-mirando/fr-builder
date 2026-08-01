@@ -1,0 +1,39 @@
+# CMake build directory
+build/
+out/
+CMakeCache.txt
+CMakeFiles/
+CMakeScripts/
+*.cmake
+Makefile
+
+# Visual Studio / IDEs
+.vs/
+.vscode/
+*.sln
+*.vcxproj
+*.vcxproj.user
+*.vcxproj.filters
+
+# WiX output and artifacts
+*.msi
+*.wixobj
+*.wixpdb
+*.cab
+
+# Compiled binaries and debug files
+*.exe
+*.dll
+*.pdb
+*.ilk
+*.exp
+*.lib
+
+# Logs
+*.log
+install_log.txt
+
+# OS generated files
+.DS_Store
+Thumbs.db
+System Volume Information/

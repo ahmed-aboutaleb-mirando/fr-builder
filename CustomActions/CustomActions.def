@@ -1,0 +1,10 @@
+LIBRARY "CustomActions"
+EXPORTS
+    HashPassword
+    StoreHash
+    VerifyPassword
+    ValidatePasswordMatch
+    VerifyRemovalPasswordUI
+    TaskInstall
+    TaskStart
+    TaskRemove

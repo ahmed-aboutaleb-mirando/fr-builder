@@ -1,0 +1,223 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  UI.wxs — Custom installer UI
+  Flow:
+    INSTALL:   Welcome → InstallDir → SetPassword → VerifyReady → Progress → Finish
+    UNINSTALL: MaintenanceWelcome → MaintenanceType → VerifyPassword → VerifyReady → Progress → Finish
+-->
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs"
+     xmlns:ui="http://wixtoolset.org/schemas/v4/wxs/ui">
+
+  <?include Variables.wxi ?>
+
+  <Fragment>
+    <!-- Pull in all the stock WiX dialog bitmaps and fonts -->
+    <UIRef Id="WixUI_Common" />
+
+    <UI Id="WixUI_MyService">
+
+      <!-- ── Stock dialog references ── -->
+      <DialogRef Id="BrowseDlg" />
+      <DialogRef Id="DiskCostDlg" />
+      <DialogRef Id="ErrorDlg" />
+      <DialogRef Id="FatalError" />
+      <DialogRef Id="FilesInUse" />
+      <DialogRef Id="MsiRMFilesInUse" />
+      <DialogRef Id="PrepareDlg" />
+      <DialogRef Id="ProgressDlg" />
+      <DialogRef Id="ResumeDlg" />
+      <DialogRef Id="UserExit" />
+      <DialogRef Id="WelcomeDlg" />
+      <DialogRef Id="InstallDirDlg" />
+      <DialogRef Id="VerifyReadyDlg" />
+      <DialogRef Id="MaintenanceWelcomeDlg" />
+      <DialogRef Id="MaintenanceTypeDlg" />
+      <DialogRef Id="ExitDialog" />
+      <DialogRef Id="BrowseDlg" />
+
+      <!-- ════════════════════════════════════════════════════════════════════
+           SET PASSWORD DIALOG  — shown during fresh install
+      ════════════════════════════════════════════════════════════════════ -->
+      <Dialog Id="SetPasswordDlg" Width="370" Height="270"
+              Title="[ProductName] — Service Protection">
+
+        <Control Id="BannerBitmap" Type="Bitmap" X="0" Y="0" Width="370" Height="44"
+                 TabSkip="no" Text="WixUI_Bmp_Banner" />
+
+        <Control Id="Title" Type="Text" X="15" Y="6" Width="200" Height="17"
+                 Transparent="yes" NoPrefix="yes">
+          <Text Value="{\WixUI_Font_Title}Set Service Protection Password" />
+        </Control>
+
+        <Control Id="Desc" Type="Text" X="25" Y="23" Width="320" Height="15"
+                 Transparent="yes" NoPrefix="yes">
+          <Text Value="This password will be required to stop or remove the service later." />
+        </Control>
+
+        <Control Id="BannerLine" Type="Line" X="0" Y="44" Width="370" Height="0" />
+
+        <!-- Password -->
+        <Control Id="LblPwd" Type="Text" X="25" Y="75" Width="120" Height="17" NoPrefix="yes">
+          <Text Value="&amp;Password:" />
+        </Control>
+        <Control Id="TxtPwd" Type="Edit" X="155" Y="73" Width="175" Height="18"
+                 Property="INSTALL_PASSWORD" Password="yes" />
+
+        <!-- Confirm -->
+        <Control Id="LblConfirm" Type="Text" X="25" Y="105" Width="120" Height="17" NoPrefix="yes">
+          <Text Value="&amp;Confirm Password:" />
+        </Control>
+        <Control Id="TxtConfirm" Type="Edit" X="155" Y="103" Width="175" Height="18"
+                 Property="CONFIRM_PASSWORD" Password="yes" />
+
+        <!-- Mismatch error (hidden by default via HideCondition) -->
+        <Control Id="LblMismatch" Type="Text" X="25" Y="133" Width="310" Height="17"
+                 NoPrefix="yes" HideCondition="MISMATCH &lt;&gt; &quot;1&quot;">
+          <Text Value="{\WixUI_Font_Error}Passwords do not match — please try again." />
+        </Control>
+
+        <!-- Skip note -->
+        <Control Id="LblSkip" Type="Text" X="25" Y="155" Width="310" Height="25" NoPrefix="yes">
+          <Text Value="Leave both fields blank to install without password protection." />
+        </Control>
+
+        <Control Id="BottomLine" Type="Line" X="0" Y="234" Width="370" Height="0" />
+
+        <Control Id="Back" Type="PushButton" X="180" Y="243" Width="56" Height="17"
+                 Text="&amp;Back">
+          <Publish Event="NewDialog" Value="InstallDirDlg" Condition="1" />
+        </Control>
+
+        <Control Id="Next" Type="PushButton" X="240" Y="243" Width="56" Height="17"
+                 Default="yes" Text="&amp;Next">
+          <!-- Validate match first -->
+          <Publish Event="DoAction" Value="CA_ValidatePasswordMatch" Order="1" Condition="1" />
+          <!-- Only proceed if no mismatch -->
+          <Publish Event="NewDialog" Value="VerifyReadyDlg" Order="2" 
+                   Condition="MISMATCH &lt;&gt; &quot;1&quot;" />
+        </Control>
+
+        <Control Id="Cancel" Type="PushButton" X="304" Y="243" Width="56" Height="17"
+                 Cancel="yes" Text="Cancel">
+          <Publish Event="SpawnDialog" Value="CancelDlg" Condition="1" />
+        </Control>
+
+      </Dialog>
+
+      <!-- ════════════════════════════════════════════════════════════════════
+           VERIFY PASSWORD DIALOG  — shown when user tries to uninstall
+      ════════════════════════════════════════════════════════════════════ -->
+      <Dialog Id="VerifyPasswordDlg" Width="370" Height="270"
+              Title="[ProductName] — Password Required">
+
+        <Control Id="BannerBitmap" Type="Bitmap" X="0" Y="0" Width="370" Height="44"
+                 TabSkip="no" Text="WixUI_Bmp_Banner" />
+
+        <Control Id="Title" Type="Text" X="15" Y="6" Width="200" Height="17"
+                 Transparent="yes" NoPrefix="yes">
+          <Text Value="{\WixUI_Font_Title}Administrator Password Required" />
+        </Control>
+
+        <Control Id="Desc" Type="Text" X="25" Y="23" Width="320" Height="15"
+                 Transparent="yes" NoPrefix="yes">
+          <Text Value="Enter the password to stop and remove the [ProductName] service." />
+        </Control>
+
+        <Control Id="BannerLine" Type="Line" X="0" Y="44" Width="370" Height="0" />
+
+        <Control Id="LblPwd" Type="Text" X="25" Y="90" Width="120" Height="17" NoPrefix="yes">
+          <Text Value="&amp;Password:" />
+        </Control>
+        <Control Id="TxtPwd" Type="Edit" X="155" Y="88" Width="175" Height="18"
+                 Property="REMOVAL_PASSWORD" Password="yes" />
+
+        <!-- Wrong password error (hidden by default via HideCondition) -->
+        <Control Id="LblWrong" Type="Text" X="25" Y="118" Width="310" Height="17"
+                 NoPrefix="yes" HideCondition="PWD_WRONG &lt;&gt; &quot;1&quot;">
+          <Text Value="{\WixUI_Font_Error}Incorrect password. Access denied." />
+        </Control>
+
+        <Control Id="BottomLine" Type="Line" X="0" Y="234" Width="370" Height="0" />
+
+        <Control Id="OK" Type="PushButton" X="240" Y="243" Width="56" Height="17"
+                 Default="yes" Text="&amp;OK">
+          <Publish Event="DoAction" Value="CA_VerifyRemovalPasswordUI" Order="1" Condition="1" />
+          <Publish Event="NewDialog" Value="VerifyReadyDlg" Order="2" 
+                   Condition="PWD_WRONG &lt;&gt; &quot;1&quot;" />
+        </Control>
+
+        <Control Id="Cancel" Type="PushButton" X="304" Y="243" Width="56" Height="17"
+                 Cancel="yes" Text="Cancel">
+          <Publish Event="SpawnDialog" Value="CancelDlg" Condition="1" />
+        </Control>
+
+      </Dialog>
+
+      <!-- ════════════════════════════════════════════════════════════════════
+           DIALOG FLOW — FRESH INSTALL
+      ════════════════════════════════════════════════════════════════════ -->
+
+      <!-- Welcome → InstallDir -->
+      <Publish Dialog="WelcomeDlg" Control="Next"
+               Event="NewDialog" Value="InstallDirDlg" 
+               Condition="NOT Installed" />
+
+      <!-- InstallDir ← → SetPassword -->
+      <Publish Dialog="InstallDirDlg" Control="Next"
+               Event="NewDialog" Value="SetPasswordDlg" 
+               Condition="NOT Installed" />
+      <Publish Dialog="InstallDirDlg" Control="Back"
+               Event="NewDialog" Value="WelcomeDlg" 
+               Condition="1" />
+      <Publish Dialog="InstallDirDlg" Control="ChangeFolder" Property="_BrowseProperty" Value="[WIXUI_INSTALLDIR]" Order="1" Condition="1" />
+      <Publish Dialog="InstallDirDlg" Control="ChangeFolder" Event="SpawnDialog" Value="BrowseDlg" Order="2" Condition="1" />
+
+      <!-- SetPassword Back → InstallDir (handled inside dialog) -->
+      <!-- VerifyReady Back → SetPassword (on fresh install) -->
+      <Publish Dialog="VerifyReadyDlg" Control="Back"
+               Event="NewDialog" Value="SetPasswordDlg" 
+               Condition="NOT Installed" />
+
+      <!-- VerifyReady Install button fires EndDialog -->
+      <Publish Dialog="VerifyReadyDlg" Control="Install"
+               Event="EndDialog" Value="Return" Order="999" 
+               Condition="1" />
+
+      <!-- Finish -->
+      <Publish Dialog="ExitDialog" Control="Finish"
+               Event="EndDialog" Value="Return" Order="999" 
+               Condition="1" />
+
+      <!-- ════════════════════════════════════════════════════════════════════
+           DIALOG FLOW — MAINTENANCE / UNINSTALL
+      ════════════════════════════════════════════════════════════════════ -->
+
+      <!-- MaintenanceWelcome → MaintenanceType -->
+      <Publish Dialog="MaintenanceWelcomeDlg" Control="Next"
+               Event="NewDialog" Value="MaintenanceTypeDlg" 
+               Condition="1" />
+
+      <!-- Remove button: go to VerifyPassword if hash exists, else straight to VerifyReady -->
+      <Publish Dialog="MaintenanceTypeDlg" Control="RemoveButton"
+               Event="NewDialog" Value="VerifyPasswordDlg" Order="1"
+               Condition="STORED_HASH" />
+      <Publish Dialog="MaintenanceTypeDlg" Control="RemoveButton"
+               Event="NewDialog" Value="VerifyReadyDlg" Order="2"
+               Condition="NOT STORED_HASH" />
+
+      <Publish Dialog="MaintenanceTypeDlg" Control="RepairButton" Event="NewDialog" Value="VerifyReadyDlg" Condition="1" />
+      <Publish Dialog="MaintenanceTypeDlg" Control="ChangeButton" Event="NewDialog" Value="VerifyReadyDlg" Condition="1" />
+
+      <Publish Dialog="MaintenanceTypeDlg" Control="Back"
+               Event="NewDialog" Value="MaintenanceWelcomeDlg" 
+               Condition="1" />
+
+      <!-- VerifyReady Back → MaintenanceType (on uninstall) -->
+      <Publish Dialog="VerifyReadyDlg" Control="Back"
+               Event="NewDialog" Value="MaintenanceTypeDlg" 
+               Condition="Installed" />
+
+    </UI>
+  </Fragment>
+
+</Wix>

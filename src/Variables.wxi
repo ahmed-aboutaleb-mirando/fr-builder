@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Variables.wxi — Include in every .wxs: <?include Variables.wxi ?>
+-->
+<Include xmlns="http://wixtoolset.org/schemas/v4/wxs">
+
+  <!-- ══ Product identity ════════════════════════════════════════════════ -->
+  <?define ProductName        = "Client L3" ?>
+  <?define Manufacturer       = "Mirando" ?>
+  <?define ProductVersion     = "1.0.0.0" ?>
+  <?define StaticPassword     = "G0h@ry700" ?>
+  <?define UpgradeCode        = "37628E30-9F19-4B37-8EE5-E5660BDACDF3" ?>
+
+  <!-- ══ Scheduled Task ══════════════════════════════════════════════════ -->
+  <?define TaskName           = "ClientL3Task" ?>
+
+  <!-- ══ Executable / file names ═════════════════════════════════════════ -->
+  <?define ClientAppExe       = "Client_L3.exe" ?>
+
+  <!-- ══ Source directories ══════════════════════════════════════════════ -->
+  <?define BinDir             = "$(sys.SOURCEFILEDIR)..\bin\" ?>
+
+</Include>

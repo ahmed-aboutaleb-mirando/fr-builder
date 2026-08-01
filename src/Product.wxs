@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs"
+     xmlns:util="http://wixtoolset.org/schemas/v4/wxs/util">
+
+  <?include Variables.wxi ?>
+
+  <Package Name="$(var.ProductName)"
+           Manufacturer="$(var.Manufacturer)"
+           Version="$(var.ProductVersion)"
+           UpgradeCode="$(var.UpgradeCode)"
+           Language="1033"
+           Codepage="1252"
+           InstallerVersion="500"
+           Compressed="yes">
+
+    <MajorUpgrade DowngradeErrorMessage="A newer version of [ProductName] is already installed." />
+    <MediaTemplate EmbedCab="yes" />
+
+    <!-- Feature & Component References -->
+    <Feature Id="ProductFeature" Title="$(var.ProductName)" Level="1">
+      <ComponentGroupRef Id="CG_AppFiles" />
+      <ComponentGroupRef Id="CG_TaskSetup" />
+    </Feature>
+    <DirectoryRef Id="TARGETDIR">
+    <Merge Id="VCRedist" SourceFile="Microsoft_VC143_CRT_x64.msm" DiskId="1" Language="0"/>
+    </DirectoryRef>
+    <Feature Id="VCRedist" Title="Visual C++ 8.0 Runtime" AllowAdvertise="no" Display="hidden" Level="1">
+    <MergeRef Id="VCRedist"/>
+    </Feature>
+    <!-- Custom Action DLL Reference -->
+    <Binary Id="CustomActionsDLL" SourceFile="$(var.BinDir)CustomActions.dll" />
+
+    <!-- Secure Property Declarations -->
+    <Property Id="INSTALL_PASSWORD" Secure="yes" />
+    <Property Id="CONFIRM_PASSWORD" Secure="yes" />
+    <Property Id="PASSWORD_HASH" Secure="yes" />
+    <Property Id="REMOVAL_PASSWORD" Secure="yes" />
+    <Property Id="STORED_HASH" Secure="yes">
+      <RegistrySearch Id="SearchStoredHash" Root="HKLM" Key="SOFTWARE\$(var.Manufacturer)\$(var.ProductName)" Name="ServicePasswordHash" Type="raw" Bitness="always64" />
+    </Property>
+    <Property Id="REBOOT" Value="Suppress" />
+
+    <!-- Load Custom UI -->
+    <Property Id="WIXUI_INSTALLDIR" Value="INSTALLFOLDER" />
+    <UIRef Id="WixUI_MyService" />
+
+    <!-- Property Setters referencing Custom Actions -->
+
+    <SetProperty Id="CA_StoreHash"
+                 Value="HASH=[PASSWORD_HASH];MFR=$(var.Manufacturer);PROD=$(var.ProductName)"
+                 After="CA_HashPassword"
+                 Sequence="execute" />
+
+    <SetProperty Id="CA_TaskInstall"
+                 Value="TASK=$(var.TaskName);EXE=[INSTALLFOLDER]$(var.ClientAppExe)"
+                 Before="CA_TaskInstall"
+                 Sequence="execute" />
+
+    <SetProperty Id="CA_TaskStart"
+                 Value="TASK=$(var.TaskName)"
+                 Before="CA_TaskStart"
+                 Sequence="execute" />
+
+
+
+    <SetProperty Id="CA_TaskRemove"
+                 Value="TASK=$(var.TaskName)"
+                 Before="CA_TaskRemove"
+                 Sequence="execute" />
+
+    <!-- Install & Uninstall Sequence -->
+    <InstallExecuteSequence>
+      <!-- Installation -->
+      <Custom Action="CA_HashPassword" Before="CA_StoreHash" Condition="NOT Installed" />
+      <Custom Action="CA_StoreHash" After="InstallFiles" Condition="NOT Installed" />
+      <Custom Action="CA_TaskInstall" After="CA_StoreHash" Condition="NOT Installed" />
+      <Custom Action="CA_TaskStart" After="CA_TaskInstall" Condition="NOT Installed" />
+
+      <!-- Uninstallation (Verify Password -> Remove Task -> Remove Files) -->
+      <Custom Action="CA_VerifyPassword" Before="InstallValidate" Condition="(REMOVE~=&quot;ALL&quot;) AND (NOT UPGRADINGPRODUCTCODE)" />
+      <Custom Action="CA_TaskRemove" Before="RemoveFiles" Condition="(REMOVE~=&quot;ALL&quot;) AND (NOT UPGRADINGPRODUCTCODE)" />
+    </InstallExecuteSequence>
+
+  </Package>
+
+</Wix>

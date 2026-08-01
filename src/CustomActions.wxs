@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
+
+  <?include Variables.wxi ?>
+
+  <Fragment>
+    <Binary Id="CA_DLL" SourceFile="$(var.BinDir)CustomActions.dll" />
+
+    <!-- UI-sequence actions (immediate, run in user context) -->
+    <CustomAction Id="CA_ValidatePasswordMatch" BinaryRef="CA_DLL" DllEntry="ValidatePasswordMatch" Execute="immediate" Return="check" />
+    <CustomAction Id="CA_HashPassword" BinaryRef="CA_DLL" DllEntry="HashPassword" Execute="immediate" Return="check" />
+    <CustomAction Id="CA_VerifyRemovalPasswordUI" BinaryRef="CA_DLL" DllEntry="VerifyRemovalPasswordUI" Execute="immediate" Return="check" />
+
+    <!-- Execute-sequence deferred actions -->
+    <CustomAction Id="CA_SetData_StoreHash" Property="CA_StoreHash" Value="HASH=[PASSWORD_HASH];MFR=$(var.Manufacturer);PROD=$(var.ProductName)" Execute="immediate" />
+    <CustomAction Id="CA_StoreHash" BinaryRef="CA_DLL" DllEntry="StoreHash" Execute="deferred" Impersonate="no" Return="check" />
+
+    <CustomAction Id="CA_VerifyPassword" BinaryRef="CA_DLL" DllEntry="VerifyPassword" Execute="immediate" Return="check" />
+
+    <!-- Scheduled Task Creation -->
+    <CustomAction Id="CA_SetData_TaskInstall" Property="CA_TaskInstall" Value="TASK=$(var.TaskName);EXE=[INSTALLFOLDER]$(var.ClientAppExe)" Execute="immediate" />
+    <CustomAction Id="CA_TaskInstall" BinaryRef="CA_DLL" DllEntry="TaskInstall" Execute="deferred" Impersonate="no" Return="check" />
+
+    <!-- Scheduled Task Start -->
+    <CustomAction Id="CA_SetData_TaskStart" Property="CA_TaskStart" Value="TASK=$(var.TaskName)" Execute="immediate" />
+    <CustomAction Id="CA_TaskStart" BinaryRef="CA_DLL" DllEntry="TaskStart" Execute="deferred" Impersonate="no" Return="check" />
+
+    <!-- Scheduled Task Removal -->
+    <CustomAction Id="CA_SetData_TaskRemove" Property="CA_TaskRemove" Value="TASK=$(var.TaskName)" Execute="immediate" />
+    <CustomAction Id="CA_TaskRemove" BinaryRef="CA_DLL" DllEntry="TaskRemove" Execute="deferred" Impersonate="no" Return="check" />
+  </Fragment>
+</Wix>

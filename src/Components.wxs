@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
+
+  <?include Variables.wxi ?>
+
+  <!-- ══ Directory tree ════════════════════════════════════════════════════ -->
+  <Fragment>
+    <StandardDirectory Id="ProgramFiles64Folder">
+      <Directory Id="ManufacturerDir" Name="$(var.Manufacturer)">
+        <Directory Id="INSTALLFOLDER" Name="$(var.ProductName)">
+          <!-- Removed ToolsDir and LogsDir -->
+        </Directory>
+      </Directory>
+    </StandardDirectory>
+
+    <!-- Start Menu shortcut folder -->
+    <StandardDirectory Id="ProgramMenuFolder">
+      <Directory Id="AppMenuFolder" Name="$(var.ProductName)" />
+    </StandardDirectory>
+  </Fragment>
+
+  <!-- ══ Application files (Client_L3.exe + MSVC runtimes) ════════════════ -->
+  <Fragment>
+    <ComponentGroup Id="CG_AppFiles" Directory="INSTALLFOLDER">
+
+      <Component Id="CMP_ClientApp" Guid="{11111111-1111-1111-1111-111111111111}">
+        <File Id="FILE_ClientApp" Source="$(var.BinDir)$(var.ClientAppExe)" Name="$(var.ClientAppExe)" KeyPath="yes" />
+      </Component>
+
+      <Component Id="CMP_msvcp140" Guid="{11111111-1111-1111-1111-111111111112}">
+        <File Id="FILE_msvcp140" Source="$(var.BinDir)msvcp140.dll" Name="msvcp140.dll" KeyPath="yes" />
+      </Component>
+
+      <Component Id="CMP_vcruntime140" Guid="{11111111-1111-1111-1111-111111111113}">
+        <File Id="FILE_vcruntime140" Source="$(var.BinDir)vcruntime140.dll" Name="vcruntime140.dll" KeyPath="yes" />
+      </Component>
+
+      <Component Id="CMP_vcruntime140_1" Guid="{11111111-1111-1111-1111-111111111114}">
+        <File Id="FILE_vcruntime140_1" Source="$(var.BinDir)vcruntime140_1.dll" Name="vcruntime140_1.dll" KeyPath="yes" />
+      </Component>
+
+      <Component Id="CMP_concrt140" Guid="{11111111-1111-1111-1111-111111111115}">
+        <File Id="FILE_concrt140" Source="$(var.BinDir)concrt140.dll" Name="concrt140.dll" KeyPath="yes" />
+      </Component>
+
+      <!-- Registry: store install path & product metadata -->
+      <Component Id="CMP_Registry" Guid="{11111111-1111-1111-1111-111111111116}">
+        <RegistryKey Root="HKLM" Key="SOFTWARE\$(var.Manufacturer)\$(var.ProductName)">
+          <RegistryValue Name="InstallPath" Type="string" Value="[INSTALLFOLDER]" KeyPath="yes" />
+          <RegistryValue Name="ClientExe" Type="string" Value="[INSTALLFOLDER]$(var.ClientAppExe)" />
+          <RegistryValue Name="Version" Type="string" Value="$(var.ProductVersion)" />
+        </RegistryKey>
+        <RemoveRegistryValue Name="ServicePasswordHash" Root="HKLM" Key="SOFTWARE\$(var.Manufacturer)\$(var.ProductName)" />
+      </Component>
+
+    </ComponentGroup>
+  </Fragment>
+
+  <!-- ══ Task registration sentinel (registry key used as KeyPath) ═════ -->
+  <Fragment>
+    <ComponentGroup Id="CG_TaskSetup" Directory="INSTALLFOLDER">
+      <Component Id="CMP_TaskSentinel" Guid="{33333333-3333-3333-3333-333333333331}">
+        <RegistryValue Root="HKLM"
+                       Key="SOFTWARE\$(var.Manufacturer)\$(var.ProductName)"
+                       Name="TaskRegistered"
+                       Type="integer"
+                       Value="1"
+                       KeyPath="yes" />
+      </Component>
+    </ComponentGroup>
+  </Fragment>
+
+</Wix>
